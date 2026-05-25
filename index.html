@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ceeir</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+      background: #2f3136;
+      color: #dcddde;
+      height: 100vh;
+      display: flex;
+      overflow: hidden;
+    }
+    #modal {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      z-index: 10000;
+    }
+    .modal-content {
+      background: #36393f;
+      padding: 20px;
+      border-radius: 5px;
+      width: 400px;
+      text-align: center;
+    }
+    .modal-content input {
+      width: 100%;
+      padding: 10px;
+      margin: 10px 0;
+      background: #202225;
+      border: none;
+      color: #dcddde;
+      border-radius: 3px;
+    }
+    .modal-content button {
+      background: #5865f2;
+      color: white;
+      padding: 10px;
+      border: none;
+      border-radius: 3px;
+      cursor: pointer;
+      width: 100%;
+    }
+    .modal-content button:hover {
+      background: #4752c4;
+    }
+    #serverSidebar {
+      width: 72px;
+      background: #202225;
+      padding: 12px 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-y: auto;
+    }
+    #contentSidebar {
+      width: 240px;
+      background: #2f3136;
+      color: #dcddde;
+      overflow-y: auto;
+      padding: 12px 0;
+    }
+    #mainContainer {
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    #chatHeader {
+      padding: 16px;
+      background: #36393f;
+      font-weight: 600;
+      font-size: 16px;
+      border-bottom: 1px solid #202225;
+      display: flex;
+      align-items: center;
+    }
+    #chatTitle {
+      flex-grow: 1;
+    }
+    #topRightLabel {
+      font-size: 12px;
+      color: #b9bbbe;
+      background: #202225;
+      padding: 4px 8px;
+      border-radius: 3px;
+    }
+    #chat {
+      flex-grow: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: #36393f;
+      word-break: break-word;
+    }
+    #inputBox {
+      padding: 16px;
+      background: #36393f;
+      border-top: 1px solid #202225;
+    }
+    #mentions, #message, #spamMessages {
+      background: #40444b;
+      color: #dcddde;
+      border: none;
+      padding: 10px;
+      border-radius: 3px;
+      margin-bottom: 8px;
+      width: 100%;
+      font-size: 14px;
+    }
+    #message, #spamMessages {
+      height: 80px;
+      resize: none;
+    }
+    button {
+      background: #5865f2;
+      color: white;
+      border: none;
+      padding: 10px;
+      cursor: pointer;
+      border-radius: 3px;
+      font-size: 14px;
+      transition: background 0.2s;
+      margin: 4px 0;
+    }
+    button:hover {
+      background: #4752c4;
+    }
+    .message-group {
+      margin-bottom: 4px;
+      display: flex;
+      align-items: flex-start;
+    }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      margin-right: 12px;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+    .message-content {
+      flex-grow: 1;
+    }
+    .username {
+      color: #7289da;
+      font-weight: 600;
+      font-size: 14px;
+      margin-right: 8px;
+    }
+    .display-name {
+      color: #b9bbbe;
+      font-size: 14px;
+      font-weight: 400;
+    }
+    .timestamp {
+      color: #72767d;
+      font-size: 12px;
+      margin-left: 4px;
+    }
+    .message-text {
+      font-size: 15px;
+      line-height: 1.4;
+      color: #dcddde;
+      margin-top: 4px;
+    }
+    .no-avatar {
+      width: 40px;
+      margin-right: 12px;
+    }
+    ul {
+      list-style: none;
+    }
+    .group {
+      color: #8e9297;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      padding: 8px 20px;
+      margin-top: 8px;
+    }
+    .server-item {
+      margin: 8px 0;
+      cursor: pointer;
+      position: relative;
+    }
+    .server-item.active {
+      background: #5865f2;
+      border-radius: 15px;
+    }
+    .guild-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #36393f;
+      object-fit: cover;
+      transition: border-radius 0.2s;
+    }
+    .server-item:hover .guild-icon {
+      border-radius: 15px;
+    }
+    .dm-item, .channel-item {
+      display: flex;
+      align-items: center;
+      padding: 8px 10px;
+      margin: 2px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    .dm-item:hover, .channel-item:hover {
+      background: #3a3d44;
+    }
+    .dm-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      margin-right: 8px;
+      background: #202225;
+      object-fit: cover;
+    }
+    .default-icon {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #b9bbbe;
+      font-size: 16px;
+      background: #36393f;
+      border-radius: 50%;
+    }
+    #discordLogo {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      width: 48px;
+      height: 48px;
+      margin: 12px auto;
+      background: linear-gradient(135deg, #7289da, #404eed);
+      clip-path: polygon(0 0, 100% 0, 100% 75%, 75% 75%, 75% 100%, 50% 75%, 0 75%);
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-radius 0.2s;
+    }
+    #discordLogo:hover {
+      border-radius: 15px;
+    }
+    .dm-item .unread {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 8px;
+      height: 8px;
+      background: #3ba55c;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+  <div id="modal">
+    <div class="modal-content">
+      <h2>ceeir</h2>
+      <input id="token" type="text" placeholder="Enter Discord Token" />
+      <button onclick="connect()">Connect</button>
+    </div>
+  </div>
+
+  <div id="serverSidebar">
+    <ul id="guildList"></ul>
+  </div>
+
+  <div id="contentSidebar">
+    <div id="discordLogo" onclick="loadDMs()"></div>
+    <div class="group">Direct Messages</div>
+    <ul id="dmList"></ul>
+    <div class="group">Channels</div>
+    <ul id="channelList"></ul>
+  </div>
+
+  <main id="mainContainer">
+    <header id="chatHeader">
+      <span id="chatTitle">No conversation</span>
+      <div id="topRightLabel">ceeir</div>
+    </header>
+    <section id="chat"></section>
+    <footer id="inputBox">
+      <input id="mentions" type="text" placeholder="Automatic mentions (e.g., @everyone <@id>)" />
+      <textarea id="message" placeholder="Message..."></textarea>
+      <textarea id="spamMessages" placeholder="Spam messages (one per line)"></textarea>
+      <button onclick="startSpam()">Start Spam</button>
+      <button onclick="stopSpam()">Stop Spam</button>
+    </footer>
+  </main>
+
+  <script>
+    let token = '';
+    let currentChannelId = null;
+    let socket = null;
+    let userId = null;
+    let userProfile = null;
+    let lastAuthorId = null;
+    let lastMessageTime = 0;
+    let messageIds = new Set();
+    let spamInterval = null;
+    const MESSAGE_GROUP_THRESHOLD = 5 * 60 * 1000;
+    const RETRY_DELAY = 5000;
+
+    document.getElementById('message').addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessageHard();
+      }
+    });
+
+    async function connect() {
+      token = document.getElementById('token').value;
+      if (!token) return;
+
+      try {
+        const user = await fetchWithRetry('https://discord.com/api/v9/users/@me', { headers: { Authorization: token } });
+        if (user.id) {
+          userId = user.id;
+          userProfile = {
+            id: user.id,
+            username: user.username,
+            display_name: user.global_name || user.username,
+            avatar: user.avatar
+          };
+          document.getElementById('modal').style.display = 'none';
+          loadGuilds();
+          loadDMs();
+        } else {
+          alert('Invalid token');
+          return;
+        }
+      } catch (err) {
+        console.error('Connection error:', err);
+        alert('Failed to connect. Check your token or network.');
+      }
+
+      if (socket) socket.close();
+      socket = new WebSocket('wss://gateway.discord.gg/?v=9&encoding=json');
+
+      socket.onopen = () => {
+        socket.send(JSON.stringify({
+          op: 2,
+          d: {
+            token,
+            intents: 32767,
+            properties: { os: 'linux', browser: 'jisa', device: 'jisa' }
+          }
+        }));
+      };
+
+      socket.onmessage = ({ data }) => {
+        const payload = JSON.parse(data);
+        switch (payload.op) {
+          case 10:
+            setInterval(() => socket.send(JSON.stringify({ op: 1, d: null })), payload.d.heartbeat_interval);
+            break;
+          case 0:
+            if (payload.t === 'MESSAGE_CREATE') {
+              const msg = payload.d;
+              if (msg.channel_id === currentChannelId && msg.author.id !== userId && !messageIds.has(msg.id)) {
+                appendMessage({
+                  id: msg.author.id,
+                  username: msg.author.username,
+                  display_name: msg.author.global_name || msg.author.username,
+                  avatar: msg.author.avatar
+                }, msg.content, new Date(msg.timestamp));
+                messageIds.add(msg.id);
+              }
+            }
+            break;
+        }
+      };
+
+      socket.onerror = (error) => console.error('WebSocket error:', error);
+      socket.onclose = () => console.log('WebSocket closed');
+    }
+
+    async function fetchWithRetry(url, options, retries = 3, delay = RETRY_DELAY) {
+      for (let i = 0; i < retries; i++) {
+        try {
+          const response = await fetch(url, options);
+          if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+          return await response.json();
+        } catch (err) {
+          if (err.message.includes('429') && i < retries - 1) {
+            console.warn(`Rate limited, retrying in ${delay / 1000}s...`, err);
+            await new Promise(resolve => setTimeout(resolve, delay));
+            delay *= 2;
+          } else {
+            throw err;
+          }
+        }
+      }
+    }
+
+    async function loadGuilds() {
+      try {
+        const guilds = await fetchWithRetry('https://discord.com/api/v9/users/@me/guilds', { headers: { Authorization: token } });
+        const ul = document.getElementById('guildList');
+        ul.innerHTML = '';
+        guilds.forEach(g => {
+          const li = document.createElement('li');
+          li.className = 'server-item';
+          li.dataset.guildId = g.id;
+          const icon = g.icon
+            ? `<img src="https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=48" class="guild-icon" alt="${g.name}" />`
+            : `<div class="guild-icon default-icon">${g.name[0]}</div>`;
+          li.innerHTML = icon;
+          li.title = g.name;
+          li.onclick = () => {
+            document.querySelectorAll('.server-item').forEach(item => item.classList.remove('active'));
+            li.classList.add('active');
+            loadChannels(g.id, g.name);
+            document.getElementById('dmList').innerHTML = '';
+          };
+          ul.appendChild(li);
+        });
+      } catch (err) {
+        console.error('Guilds load error:', err);
+        alert('Failed to load guilds. Check your connection or rate limits.');
+      }
+    }
+
+    async function loadChannels(guildId, guildName) {
+      try {
+        const channels = await fetchWithRetry(`https://discord.com/api/v9/guilds/${guildId}/channels`, { headers: { Authorization: token } });
+        const ul = document.getElementById('channelList');
+        ul.innerHTML = '';
+        channels.filter(c => c.type === 0).forEach(c => {
+          const li = document.createElement('li');
+          li.className = 'channel-item';
+          li.innerHTML = `#${c.name}`;
+          li.onclick = () => openChannel(c.id, `${guildName} / #${c.name}`);
+          ul.appendChild(li);
+        });
+      } catch (err) {
+        console.error('Channels load error:', err);
+        alert('Failed to load channels. Check your connection or rate limits.');
+      }
+    }
+
+    async function loadDMs() {
+      try {
+        const dms = await fetchWithRetry('https://discord.com/api/v9/users/@me/channels', { headers: { Authorization: token } });
+        const dmList = await Promise.all(dms.map(async dm => {
+          try {
+            const lastMessage = await fetchWithRetry(`https://discord.com/api/v9/channels/${dm.id}/messages?limit=1`, { headers: { Authorization: token } });
+            return { dm, lastTimestamp: new Date(lastMessage[0]?.timestamp || 0).getTime() };
+          } catch (err) {
+            console.warn(`Failed to fetch last message for DM ${dm.id}:`, err);
+            return { dm, lastTimestamp: 0 };
+          }
+        }));
+        dmList.sort((a, b) => b.lastTimestamp - a.lastTimestamp);
+        const ul = document.getElementById('dmList');
+        ul.innerHTML = '';
+        dmList.forEach(({ dm }) => {
+          const name = dm.recipients?.map(u => u.username).join(', ') || dm.name || 'Group';
+          const li = document.createElement('li');
+          li.className = 'dm-item';
+          const icon = dm.icon
+            ? `<img src="https://cdn.discordapp.com/channel-icons/${dm.id}/${dm.icon}.png?size=32" class="dm-icon" alt="${name}" />`
+            : dm.recipients?.length === 1
+            ? `<img src="https://cdn.discordapp.com/avatars/${dm.recipients[0].id}/${dm.recipients[0].avatar || getDefaultAvatar(dm.recipients[0].id)}.png?size=32" class="dm-icon" alt="${name}" />`
+            : `<div class="dm-icon default-icon">${name[0]}</div>`;
+          li.innerHTML = `${icon} ${name}`;
+          li.onclick = () => {
+            document.querySelectorAll('.server-item').forEach(item => item.classList.remove('active'));
+            document.getElementById('channelList').innerHTML = '';
+            openChannel(dm.id, name);
+          };
+          ul.appendChild(li);
+        });
+      } catch (err) {
+        console.error('DMs load error:', err);
+        alert('Failed to load DMs. Check your connection or rate limits.');
+      }
+    }
+
+    function getDefaultAvatar(userId) {
+      const index = BigInt(userId) >> BigInt(22) % BigInt(6);
+      return `embed/avatars/${index}.png`;
+    }
+
+    function openChannel(id, label) {
+      currentChannelId = id;
+      document.getElementById('chatTitle').textContent = label;
+      lastAuthorId = null;
+      messageIds.clear();
+      loadMessages().catch(err => console.error('Message load error:', err));
+    }
+
+    async function loadMessages() {
+      try {
+        const messages = await fetchWithRetry(`https://discord.com/api/v9/channels/${currentChannelId}/messages?limit=20`, { headers: { Authorization: token } });
+        const chat = document.getElementById('chat');
+        chat.innerHTML = '';
+        lastAuthorId = null;
+        messages.reverse().forEach(msg => {
+          if (!messageIds.has(msg.id)) {
+            appendMessage({
+              id: msg.author.id,
+              username: msg.author.username,
+              display_name: msg.author.global_name || msg.author.username,
+              avatar: msg.author.avatar
+            }, msg.content, new Date(msg.timestamp));
+            messageIds.add(msg.id);
+          }
+        });
+      } catch (err) {
+        console.error('Messages load error:', err);
+        alert('Failed to load messages. Check your connection or rate limits.');
+      }
+    }
+
+    function appendMessage(author, content, timestamp) {
+      const chat = document.getElementById('chat');
+      const isSameAuthor = author.id === lastAuthorId;
+      const timeDiff = timestamp - lastMessageTime;
+      const newGroup = !isSameAuthor || timeDiff > MESSAGE_GROUP_THRESHOLD;
+
+      const div = document.createElement('div');
+      div.className = 'message-group';
+
+      const avatarUrl = author.avatar
+        ? `https://cdn.discordapp.com/avatars/${author.id}/${author.avatar}.png?size=40`
+        : `https://cdn.discordapp.com/${getDefaultAvatar(author.id)}`;
+      const avatar = `<img src="${avatarUrl}" class="avatar" alt="${author.username}" />`;
+
+      if (newGroup) {
+        div.innerHTML = `
+          ${avatar}
+          <div class="message-content">
+            <div>
+              <span class="username">${author.username}</span>
+              <span class="display-name">(${author.display_name})</span>
+              <span class="timestamp">${timestamp.toLocaleTimeString()}</span>
+            </div>
+            <div class="message-text">${content}</div>
+          </div>
+        `;
+        lastAuthorId = author.id;
+      } else {
+        div.innerHTML = `
+          <div class="no-avatar"></div>
+          <div class="message-content">
+            <div class="message-text">${content}</div>
+          </div>
+        `;
+      }
+
+      lastMessageTime = timestamp.getTime();
+      chat.appendChild(div);
+      chat.scrollTop = chat.scrollHeight;
+    }
+
+    function sendMessageHard() {
+      const message = document.getElementById('message');
+      const mentions = document.getElementById('mentions').value.trim();
+      if (!currentChannelId || !token || !message.value.trim()) return;
+      const content = message.value.trim() + (mentions ? ' ' + mentions : '');
+      message.value = '';
+
+      appendMessage(userProfile, content, new Date());
+
+      const xhr = new XMLHttpRequest();
+      xhr.open('POST', `https://discord.com/api/v9/channels/${currentChannelId}/messages`, true);
+      xhr.setRequestHeader('Authorization', token);
+      xhr.setRequestHeader('Content-Type', 'application/json');
+      xhr.send(JSON.stringify({ content }));
+    }
+
+    function startSpam() {
+      if (spamInterval) return;
+      const spamMessages = document.getElementById('spamMessages').value.trim().split('\n').filter(m => m.trim());
+      if (!currentChannelId || !token || !spamMessages.length) return;
+
+      const sendNextMessage = () => {
+        const randomMessage = spamMessages[Math.floor(Math.random() * spamMessages.length)];
+        const content = randomMessage + (document.getElementById('mentions').value.trim() ? ' ' + document.getElementById('mentions').value.trim() : '');
+
+        appendMessage(userProfile, content, new Date());
+
+        const xhr = new XMLHttpRequest();
+        xhr.open('POST', `https://discord.com/api/v9/channels/${currentChannelId}/messages`, true);
+        xhr.setRequestHeader('Authorization', token);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.send(JSON.stringify({ content }));
+      };
+
+      sendNextMessage();
+      spamInterval = setInterval(() => {
+        sendNextMessage();
+      }, 10 + Math.random() * 100);
+    }
+
+    function stopSpam() {
+      if (spamInterval) {
+        clearInterval(spamInterval);
+        spamInterval = null;
+      }
+    }
+  </script>
+</body>
+</html>
